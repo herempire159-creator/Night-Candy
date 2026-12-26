@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Heart, Package, Search, Shield, User } from 'lucide-react';
+import { Heart, Package, Search, Shield, ShieldCheck, User } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard.tsx';
+import { AuthenticatorPanel } from '../components/AuthenticatorPanel.tsx';
 import { useStore } from '../context/StoreContext.tsx';
 import { authFetch } from '../lib/firebase.ts';
 import { formatPrice, type OrderDTO, type ProductDTO } from '../shared/types.ts';
@@ -12,11 +13,15 @@ export const AccountPage: React.FC = () => {
     setAuthModalOpen,
     isAdmin,
     navigate,
+    route,
     wishlistIds,
     showToast,
   } = useStore();
 
-  const [tab, setTab] = useState<'orders' | 'wishlist' | 'track'>('orders');
+  const urlTab = new URLSearchParams(route.includes('?') ? route.split('?')[1] : '').get('tab');
+  const [tab, setTab] = useState<'orders' | 'wishlist' | 'track' | 'security'>(
+    urlTab === 'security' ? 'security' : urlTab === 'wishlist' ? 'wishlist' : urlTab === 'track' ? 'track' : 'orders',
+  );
   const [orders, setOrders] = useState<OrderDTO[]>([]);
   const [wishlistProducts, setWishlistProducts] = useState<ProductDTO[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -24,6 +29,13 @@ export const AccountPage: React.FC = () => {
   const [trackCode, setTrackCode] = useState('');
   const [trackedOrder, setTrackedOrder] = useState<OrderDTO | null>(null);
   const [trackError, setTrackError] = useState('');
+
+  useEffect(() => {
+    const nextTab = new URLSearchParams(route.includes('?') ? route.split('?')[1] : '').get('tab');
+    if (nextTab === 'security' || nextTab === 'wishlist' || nextTab === 'track' || nextTab === 'orders') {
+      setTab(nextTab);
+    }
+  }, [route]);
 
   useEffect(() => {
     if (!userProfile) return;
@@ -124,6 +136,7 @@ export const AccountPage: React.FC = () => {
             { key: 'orders', label: 'Order History', icon: Package },
             { key: 'wishlist', label: `Wishlist (${wishlistIds.length})`, icon: Heart },
             { key: 'track', label: 'Track Order', icon: Search },
+            { key: 'security', label: 'Security (2FA)', icon: ShieldCheck },
           ].map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -277,6 +290,29 @@ export const AccountPage: React.FC = () => {
                     Total: {formatPrice(trackedOrder.totalCents)}
                   </p>
                 </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'security' && (
+            <div>
+              {!userProfile ? (
+                <div className="py-16 text-center bg-[#F8F3EC]/60 border border-[#E9DFD3]">
+                  <h2 className="font-serif text-2xl text-[#24140F]">Sign In to Manage Security</h2>
+                  <p className="text-sm text-[#593522] mt-2">
+                    Sign in with Google first, then connect Google Authenticator to protect your
+                    account with rotating 6-digit codes.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="mt-5 px-7 py-3 bg-[#24140F] text-[#FFFCF8] text-xs tracking-[0.14em] uppercase"
+                  >
+                    Sign In with Google
+                  </button>
+                </div>
+              ) : (
+                <AuthenticatorPanel />
               )}
             </div>
           )}

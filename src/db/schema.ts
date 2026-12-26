@@ -17,6 +17,11 @@ export const users = pgTable('users', {
   displayName: text('display_name').default('').notNull(),
   photoUrl: text('photo_url').default('').notNull(),
   role: text('role').default('customer').notNull(), // 'customer' | 'admin'
+  totpEnabled: boolean('totp_enabled').default(false).notNull(),
+  totpSecretEnc: text('totp_secret_enc'),
+  totpPendingSecretEnc: text('totp_pending_secret_enc'),
+  totpVerifiedAt: timestamp('totp_verified_at'),
+  backupCodesHashJson: text('backup_codes_hash_json').default('[]').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

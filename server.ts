@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { and, desc, asc, eq, ilike, or, gte, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import QRCode from 'qrcode';
 import { db } from './src/db/index.ts';
 import {
   banners,
@@ -25,8 +26,23 @@ import {
   optionalAuth,
   requireAdmin,
   requireAuth,
+  requireFirebaseAuth,
   type AuthRequest,
 } from './src/middleware/auth.ts';
+import {
+  buildOtpAuthUri,
+  checkMfaLockout,
+  clearMfaFailures,
+  consumeBackupCode,
+  decryptSecret,
+  encryptSecret,
+  formatSecretForDisplay,
+  generateBackupCodes,
+  generateTotpSecret,
+  recordMfaFailure,
+  signMfaSessionToken,
+  verifyTotpCode,
+} from './src/lib/totp.ts';
 
 dotenv.config();
 
@@ -386,8 +402,215 @@ app.post('/api/contact', async (req, res) => {
 
 // ---------- AUTH USER PROFILE, CART, WISHLIST ----------
 
-app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res) => {
-  res.json({ user: req.dbUser });
+app.get('/api/auth/me', requireFirebaseAuth, async (req: AuthRequest, res) => {
+  res.json({
+    user: req.dbUser,
+    mfaRequired: Boolean(req.dbUser?.totpEnabled && !req.mfaVerified),
+    mfaVerified: Boolean(req.mfaVerified),
+  });
+});
+
+// Google Authenticator (TOTP) setup — generates secret & QR code for the signed-in user
+app.post('/api/auth/mfa/setup', requireFirebaseAuth, async (req: AuthRequest, res) => {
+  try {
+    const dbUser = req.dbUser!;
+    if (dbUser.totpEnabled) {
+      res.status(400).json({ error: 'Google Authenticator is already enabled on this account.' });
+      return;
+    }
+    const secret = generateTotpSecret();
+    const otpauthUri = buildOtpAuthUri(dbUser.email, secret, 'Night Candy');
+    const qrDataUrl = await QRCode.toDataURL(otpauthUri, {
+      errorCorrectionLevel: 'M',
+      width: 240,
+      margin: 2,
+      color: { dark: '#24140F', light: '#FFFCF8' },
+    });
+
+    await db
+      .update(users)
+      .set({ totpPendingSecretEnc: encryptSecret(secret) })
+      .where(eq(users.id, dbUser.id));
+
+    res.json({
+      qrDataUrl,
+      manualKey: formatSecretForDisplay(secret),
+      issuer: 'Night Candy',
+      accountEmail: dbUser.email,
+    });
+  } catch (err) {
+    sendDbError(res, err, 'Failed to initialize Google Authenticator setup.');
+  }
+});
+
+// Activate Google Authenticator after confirming a live 6-digit code
+app.post('/api/auth/mfa/enable', requireFirebaseAuth, async (req: AuthRequest, res) => {
+  try {
+    const dbUser = req.dbUser!;
+    const lockout = checkMfaLockout(dbUser.uid);
+    if (lockout.locked) {
+      res.status(429).json({
+        error: `Too many failed attempts. Please wait ${lockout.retrySeconds} seconds and try again.`,
+      });
+      return;
+    }
+
+    const code = String(req.body?.code ?? '').trim();
+    const [row] = await db.select().from(users).where(eq(users.id, dbUser.id)).limit(1);
+    if (!row || !row.totpPendingSecretEnc) {
+      res.status(400).json({ error: 'Please start Google Authenticator setup first.' });
+      return;
+    }
+
+    const secret = decryptSecret(row.totpPendingSecretEnc);
+    if (!verifyTotpCode(secret, code)) {
+      const fail = recordMfaFailure(dbUser.uid);
+      res.status(400).json({
+        error: fail.locked
+          ? 'Too many incorrect codes. Setup temporarily locked for 5 minutes.'
+          : `Invalid 6-digit code. ${fail.remaining} attempts remaining.`,
+      });
+      return;
+    }
+
+    clearMfaFailures(dbUser.uid);
+    const { plainCodes, hashes } = generateBackupCodes(8);
+
+    await db
+      .update(users)
+      .set({
+        totpEnabled: true,
+        totpSecretEnc: row.totpPendingSecretEnc,
+        totpPendingSecretEnc: null,
+        totpVerifiedAt: new Date(),
+        backupCodesHashJson: JSON.stringify(hashes),
+      })
+      .where(eq(users.id, dbUser.id));
+
+    const mfaToken = signMfaSessionToken(dbUser.uid);
+    res.json({
+      enabled: true,
+      mfaToken,
+      backupCodes: plainCodes,
+    });
+  } catch (err) {
+    sendDbError(res, err, 'Failed to enable Google Authenticator.');
+  }
+});
+
+// Verify 6-digit Google Authenticator code or one-time recovery code during login
+app.post('/api/auth/mfa/verify', requireFirebaseAuth, async (req: AuthRequest, res) => {
+  try {
+    const dbUser = req.dbUser!;
+    const lockout = checkMfaLockout(dbUser.uid);
+    if (lockout.locked) {
+      res.status(429).json({
+        error: `Too many failed attempts. Please wait ${lockout.retrySeconds} seconds before trying again.`,
+      });
+      return;
+    }
+
+    const code = String(req.body?.code ?? '').trim();
+    const useBackupCode = Boolean(req.body?.useBackupCode);
+
+    const [row] = await db.select().from(users).where(eq(users.id, dbUser.id)).limit(1);
+    if (!row || !row.totpEnabled || !row.totpSecretEnc) {
+      res.status(400).json({ error: 'Google Authenticator is not enabled for this account.' });
+      return;
+    }
+
+    let valid = false;
+    if (useBackupCode) {
+      const result = consumeBackupCode(row.backupCodesHashJson, code);
+      if (result.valid) {
+        valid = true;
+        await db
+          .update(users)
+          .set({ backupCodesHashJson: result.remainingHashesJson, totpVerifiedAt: new Date() })
+          .where(eq(users.id, dbUser.id));
+      }
+    } else {
+      const secret = decryptSecret(row.totpSecretEnc);
+      valid = verifyTotpCode(secret, code);
+      if (valid) {
+        await db
+          .update(users)
+          .set({ totpVerifiedAt: new Date() })
+          .where(eq(users.id, dbUser.id));
+      }
+    }
+
+    if (!valid) {
+      const fail = recordMfaFailure(dbUser.uid);
+      res.status(401).json({
+        error: fail.locked
+          ? 'Too many incorrect codes. Verification locked for 5 minutes.'
+          : `Invalid ${useBackupCode ? 'recovery code' : '6-digit code'}. ${fail.remaining} attempts remaining.`,
+      });
+      return;
+    }
+
+    clearMfaFailures(dbUser.uid);
+    const mfaToken = signMfaSessionToken(dbUser.uid);
+    res.json({ verified: true, mfaToken });
+  } catch (err) {
+    sendDbError(res, err, 'Failed to verify authentication code.');
+  }
+});
+
+// Disable Google Authenticator (requires current 6-digit code or backup code)
+app.post('/api/auth/mfa/disable', requireFirebaseAuth, async (req: AuthRequest, res) => {
+  try {
+    const dbUser = req.dbUser!;
+    const lockout = checkMfaLockout(dbUser.uid);
+    if (lockout.locked) {
+      res.status(429).json({
+        error: `Too many failed attempts. Please wait ${lockout.retrySeconds} seconds.`,
+      });
+      return;
+    }
+
+    const code = String(req.body?.code ?? '').trim();
+    const useBackupCode = Boolean(req.body?.useBackupCode);
+    const [row] = await db.select().from(users).where(eq(users.id, dbUser.id)).limit(1);
+    if (!row || !row.totpEnabled || !row.totpSecretEnc) {
+      res.status(400).json({ error: 'Google Authenticator is not currently enabled.' });
+      return;
+    }
+
+    let valid = false;
+    if (useBackupCode) {
+      valid = consumeBackupCode(row.backupCodesHashJson, code).valid;
+    } else {
+      valid = verifyTotpCode(decryptSecret(row.totpSecretEnc), code);
+    }
+
+    if (!valid) {
+      const fail = recordMfaFailure(dbUser.uid);
+      res.status(401).json({
+        error: fail.locked
+          ? 'Too many incorrect codes. Locked for 5 minutes.'
+          : `Invalid code. ${fail.remaining} attempts remaining.`,
+      });
+      return;
+    }
+
+    clearMfaFailures(dbUser.uid);
+    await db
+      .update(users)
+      .set({
+        totpEnabled: false,
+        totpSecretEnc: null,
+        totpPendingSecretEnc: null,
+        totpVerifiedAt: null,
+        backupCodesHashJson: '[]',
+      })
+      .where(eq(users.id, dbUser.id));
+
+    res.json({ enabled: false });
+  } catch (err) {
+    sendDbError(res, err, 'Failed to disable Google Authenticator.');
+  }
 });
 
 app.get('/api/cart', requireAuth, async (req: AuthRequest, res) => {

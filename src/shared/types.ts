@@ -121,6 +121,9 @@ export interface UserProfileDTO {
   displayName: string;
   photoUrl: string;
   role: string;
+  totpEnabled?: boolean;
+  totpVerifiedAt?: string | null;
+  backupCodesRemaining?: number;
 }
 
 export function formatPrice(cents: number): string {

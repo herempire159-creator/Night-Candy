@@ -321,15 +321,15 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => (userProfile ? handleLink('/account') : setAuthModalOpen(true))}
               className="p-2 text-[#24140F] hover:text-[#9A6F40] transition-colors inline-flex items-center gap-1.5"
-              aria-label={userProfile ? 'My Account' : 'Sign In'}
-              title={userProfile ? userProfile.displayName || userProfile.email : 'Sign In'}
+              aria-label={userProfile ? 'My Account' : 'Sign In / Sign Up'}
+              title={userProfile ? userProfile.displayName || userProfile.email : 'Sign In / Sign Up with Google'}
             >
               <User className="w-5 h-5" strokeWidth={1.6} />
-              {isAdmin && (
-                <span className="hidden xl:inline text-[11px] uppercase tracking-[0.08em] text-[#9A6F40] font-semibold">
-                  Account
-                </span>
-              )}
+              <span className="hidden xl:inline text-[11px] uppercase tracking-[0.08em] font-medium whitespace-nowrap">
+                {userProfile
+                  ? (userProfile.displayName || userProfile.email.split('@')[0]).split(' ')[0]
+                  : 'Sign In'}
+              </span>
             </button>
 
             <button

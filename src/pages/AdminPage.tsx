@@ -71,7 +71,7 @@ interface AdminReview {
 }
 
 export const AdminPage: React.FC = () => {
-  const { userProfile, isAdmin, authLoading, setAuthModalOpen, navigate, showToast } = useStore();
+  const { userProfile, isAdmin, mfaRequired, authLoading, setAuthModalOpen, navigate, showToast } = useStore();
   const [tab, setTab] = useState<AdminTab>('overview');
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [products, setProducts] = useState<ProductDTO[]>([]);
@@ -147,19 +147,22 @@ export const AdminPage: React.FC = () => {
     return (
       <div className="min-h-[70vh] bg-[#FFFCF8] flex flex-col items-center justify-center px-5 py-20 text-center">
         <Shield className="w-10 h-10 text-[#9A6F40] mb-4" strokeWidth={1.5} />
-        <h1 className="font-serif text-3xl text-[#24140F]">Administrator Access Required</h1>
+        <h1 className="font-serif text-3xl text-[#24140F]">
+          {mfaRequired ? 'Two-Factor Verification Required' : 'Administrator Access Required'}
+        </h1>
         <p className="text-sm text-[#593522] mt-2 max-w-md">
-          This portal is protected by role-based authentication. Please sign in with the authorized
-          store owner account to manage inventory, orders, coupons, and storefront banners.
+          {mfaRequired
+            ? 'Please enter the 6-digit code from Google Authenticator to unlock the store management dashboard.'
+            : 'This portal is protected by role-based authentication. Please sign in with the authorized store owner account to manage inventory, orders, coupons, and storefront banners.'}
         </p>
         <div className="mt-6 flex gap-3">
-          {!userProfile && (
+          {(!userProfile || mfaRequired) && (
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
               className="px-7 py-3 bg-[#24140F] text-[#FFFCF8] text-xs tracking-[0.14em] uppercase font-medium"
             >
-              Sign In with Google
+              {mfaRequired ? 'Enter Authenticator Code' : 'Sign In with Google'}
             </button>
           )}
           <button

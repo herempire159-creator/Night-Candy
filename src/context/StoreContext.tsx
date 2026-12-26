@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth, authFetch, logOut, signInWithGoogle } from '../lib/firebase.ts';
+import {
+  auth,
+  authFetch,
+  logOut,
+  setMfaSessionToken,
+  signInWithGoogle,
+} from '../lib/firebase.ts';
 import type {
   CartItemDTO,
   ProductDTO,
@@ -25,11 +31,15 @@ interface StoreContextValue {
   route: string;
   navigate: (path: string) => void;
 
-  // Auth
+  // Auth & Google Authenticator (MFA)
   firebaseUser: FirebaseUser | null;
   userProfile: UserProfileDTO | null;
   authLoading: boolean;
   isAdmin: boolean;
+  mfaRequired: boolean;
+  mfaVerified: boolean;
+  completeMfaVerification: (token: string) => void;
+  refreshUserProfile: () => Promise<void>;
   signIn: () => Promise<void>;
   signOutUser: () => Promise<void>;
   authModalOpen: boolean;
@@ -82,6 +92,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [userProfile, setUserProfile] = useState<UserProfileDTO | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaVerified, setMfaVerified] = useState(false);
 
   const [cart, setCart] = useState<CartItemDTO[]>(() => {
     try {
@@ -166,68 +178,118 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [recentlyViewedIds]);
 
-  // Listen to Firebase Auth state & sync DB profile/cart/wishlist
+  const syncProtectedAccountData = useCallback(async () => {
+    try {
+      const [cartRes, wishRes] = await Promise.all([
+        authFetch('/api/cart'),
+        authFetch('/api/wishlist'),
+      ]);
+      if (cartRes.ok) {
+        const dbCartData = await cartRes.json();
+        const dbItems: CartItemDTO[] = dbCartData.items || [];
+        setCart((localItems) => {
+          if (localItems.length === 0) return dbItems;
+          const merged = new Map<number, CartItemDTO>();
+          for (const item of dbItems) merged.set(item.productId, item);
+          for (const item of localItems) merged.set(item.productId, item);
+          return Array.from(merged.values());
+        });
+      }
+      if (wishRes.ok) {
+        const wishData = await wishRes.json();
+        const dbIds: number[] = wishData.productIds || [];
+        setWishlistIds((localIds) => Array.from(new Set([...dbIds, ...localIds])));
+      }
+    } catch (err) {
+      console.error('Failed to sync account data:', err);
+    }
+  }, []);
+
+  const refreshUserProfile = useCallback(async () => {
+    if (!auth.currentUser) return;
+    try {
+      const meRes = await authFetch('/api/auth/me');
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        setUserProfile(meData.user);
+        setMfaRequired(Boolean(meData.mfaRequired));
+        setMfaVerified(Boolean(meData.mfaVerified));
+        if (!meData.mfaRequired) {
+          await syncProtectedAccountData();
+        }
+      }
+    } catch (err) {
+      console.error('Failed to refresh account profile:', err);
+    }
+  }, [syncProtectedAccountData]);
+
+  // Listen to Firebase Auth state & check MFA requirement
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
         try {
-          const [meRes, cartRes, wishRes] = await Promise.all([
-            authFetch('/api/auth/me'),
-            authFetch('/api/cart'),
-            authFetch('/api/wishlist'),
-          ]);
+          const meRes = await authFetch('/api/auth/me');
           if (meRes.ok) {
             const meData = await meRes.json();
             setUserProfile(meData.user);
-          }
-          if (cartRes.ok) {
-            const dbCartData = await cartRes.json();
-            const dbItems: CartItemDTO[] = dbCartData.items || [];
-            setCart((localItems) => {
-              if (localItems.length === 0) return dbItems;
-              const merged = new Map<number, CartItemDTO>();
-              for (const item of dbItems) merged.set(item.productId, item);
-              for (const item of localItems) merged.set(item.productId, item);
-              return Array.from(merged.values());
-            });
-          }
-          if (wishRes.ok) {
-            const wishData = await wishRes.json();
-            const dbIds: number[] = wishData.productIds || [];
-            setWishlistIds((localIds) => Array.from(new Set([...dbIds, ...localIds])));
+            const needsMfa = Boolean(meData.mfaRequired);
+            setMfaRequired(needsMfa);
+            setMfaVerified(Boolean(meData.mfaVerified));
+            if (needsMfa) {
+              setAuthModalOpen(true);
+            } else {
+              await syncProtectedAccountData();
+            }
           }
         } catch (err) {
           console.error('Failed to sync account data:', err);
         }
       } else {
+        setMfaSessionToken(null);
         setUserProfile(null);
+        setMfaRequired(false);
+        setMfaVerified(false);
       }
       setAuthLoading(false);
     });
     return () => unsubscribe();
-  }, []);
+  }, [syncProtectedAccountData]);
 
-  // Push cart changes to PostgreSQL when signed in
-  const syncCartToServer = useCallback(async (items: CartItemDTO[]) => {
-    if (!auth.currentUser) return;
-    try {
-      await authFetch('/api/cart/sync', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        }),
-      });
-    } catch {
-      // keep local copy smoothly
-    }
-  }, []);
+  const completeMfaVerification = useCallback(
+    (token: string) => {
+      setMfaSessionToken(token);
+      setMfaRequired(false);
+      setMfaVerified(true);
+      setAuthModalOpen(false);
+      void syncProtectedAccountData();
+    },
+    [syncProtectedAccountData],
+  );
+
+  // Push cart changes to PostgreSQL when signed in & MFA-cleared
+  const syncCartToServer = useCallback(
+    async (items: CartItemDTO[]) => {
+      if (!auth.currentUser || mfaRequired) return;
+      try {
+        await authFetch('/api/cart/sync', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          }),
+        });
+      } catch {
+        // keep local copy smoothly
+      }
+    },
+    [mfaRequired],
+  );
 
   const signIn = useCallback(async () => {
     try {
       await signInWithGoogle();
-      setAuthModalOpen(false);
-      showToast('Welcome back to Night Candy.');
+      // Modal stays open automatically if onAuthStateChanged detects MFA is required
+      showToast('Signed in with Google.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Sign-in was cancelled.';
       if (!msg.includes('popup-closed-by-user')) {
@@ -237,6 +299,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [showToast]);
 
   const signOutUser = useCallback(async () => {
+    setMfaSessionToken(null);
+    setMfaRequired(false);
+    setMfaVerified(false);
     await logOut();
     setUserProfile(null);
     showToast('You have been signed out.', 'info');
@@ -363,7 +428,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           : `Saved${productName ? ` ${productName}` : ''} to wishlist.`,
         exists ? 'info' : 'success',
       );
-      if (auth.currentUser) {
+      if (auth.currentUser && !mfaRequired) {
         try {
           await authFetch('/api/wishlist/toggle', {
             method: 'POST',
@@ -374,7 +439,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
     },
-    [showToast, wishlistIds],
+    [mfaRequired, showToast, wishlistIds],
   );
 
   const isWishlisted = useCallback((productId: number) => wishlistIds.includes(productId), [wishlistIds]);
@@ -394,7 +459,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         firebaseUser,
         userProfile,
         authLoading,
-        isAdmin: userProfile?.role === 'admin',
+        isAdmin: userProfile?.role === 'admin' && !mfaRequired,
+        mfaRequired,
+        mfaVerified,
+        completeMfaVerification,
+        refreshUserProfile,
         signIn,
         signOutUser,
         authModalOpen,
