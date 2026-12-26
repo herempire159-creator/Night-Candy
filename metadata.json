@@ -1,0 +1,6 @@
+{
+  "name": "ChocoLuxe – Premium Chocolates",
+  "description": "Luxury handcrafted chocolates, artisan truffles, single-origin dark chocolate bars, personalized gift boxes, and corporate gifting by ChocoLuxe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
