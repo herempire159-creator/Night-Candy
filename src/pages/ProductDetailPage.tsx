@@ -68,7 +68,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
       setActiveImg(0);
       recordRecentlyViewed(data.product.id);
     } catch {
-      setError('This chocolate selection could not be found.');
+      setError('This Night Candy selection could not be found.');
     } finally {
       setLoading(false);
     }
@@ -221,7 +221,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
           <div className="lg:sticky lg:top-32 space-y-5">
             <div>
               <p className="text-[11px] tracking-[0.18em] uppercase text-[#9A6F40] font-medium">
-                {product.collection} Collection · {product.chocolateType}
+                {product.categorySlug.replace(/-/g, ' ')} · {product.chocolateType}
               </p>
               <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#24140F] mt-2">
                 {product.name}
@@ -331,11 +331,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               </button>
             </div>
 
-            {/* Ingredients & Details */}
+            {/* Specifications / Ingredients */}
             {product.ingredients && (
               <div className="pt-4 border-t border-[#E9DFD3] space-y-1.5">
                 <h3 className="text-xs tracking-[0.14em] uppercase font-semibold text-[#24140F]">
-                  Ingredients &amp; Allergens
+                  Details, Materials &amp; Ingredients
                 </h3>
                 <p className="text-xs leading-relaxed text-[#593522]/85">{product.ingredients}</p>
               </div>
@@ -345,19 +345,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
             <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#E9DFD3] text-xs text-[#321B14]">
               <div className="flex items-start gap-2.5">
                 <Truck className="w-4 h-4 text-[#9A6F40] shrink-0 mt-0.5" />
-                <span>Free chilled shipping on orders over $49</span>
+                <span>Free discreet shipping on orders over ₹999</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <Gift className="w-4 h-4 text-[#9A6F40] shrink-0 mt-0.5" />
-                <span>Complimentary satin ribbon gift wrap</span>
+                <span>Signature Night Candy keepsake packaging</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <RefreshCw className="w-4 h-4 text-[#9A6F40] shrink-0 mt-0.5" />
-                <span>30-day freshness &amp; satisfaction promise</span>
+                <span>Plain, unmarked outer delivery box</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#9A6F40] shrink-0 mt-0.5" />
-                <span>Sustainably sourced single-origin cocoa</span>
+                <span>Conceptual launch price — specs confirmed pre-launch</span>
               </div>
             </div>
           </div>

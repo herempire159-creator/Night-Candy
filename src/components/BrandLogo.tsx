@@ -48,7 +48,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <span
             className={`text-[9px] tracking-[0.26em] font-medium uppercase mt-1 whitespace-nowrap ${subColor}`}
           >
-            Premium Chocolates
+            Intimacy &amp; Wellness
           </span>
         )}
       </span>

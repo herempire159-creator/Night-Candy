@@ -126,8 +126,13 @@ export interface UserProfileDTO {
   backupCodesRemaining?: number;
 }
 
-export function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+export function formatPrice(paise: number): string {
+  const rupees = paise / 100;
+  const hasDecimals = Math.abs(rupees % 1) > 0.001;
+  return `₹${rupees.toLocaleString('en-IN', {
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
+  })}`;
 }
 
 export function parseGallery(galleryJson: string, fallback: string): string[] {

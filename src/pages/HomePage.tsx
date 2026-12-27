@@ -16,12 +16,20 @@ import { useStore } from '../context/StoreContext.tsx';
 import type { BannerDTO, CategoryDTO, ProductDTO } from '../shared/types.ts';
 
 const TRUST_BENEFITS = [
-  { icon: Leaf, title: 'PREMIUM QUALITY', subtitle: 'Finest Ingredients' },
-  { icon: HeartHandshake, title: 'HANDCRAFTED', subtitle: 'Made with Love' },
-  { icon: ShieldCheck, title: 'SAFE & SECURE', subtitle: 'Secure Payments' },
-  { icon: Gift, title: 'GIFT WRAPPING', subtitle: 'Beautifully Packed' },
-  { icon: Truck, title: 'FAST DELIVERY', subtitle: 'Across the Country' },
+  { icon: Leaf, title: 'CURATED QUALITY', subtitle: 'Thoughtful Essentials' },
+  { icon: HeartHandshake, title: 'MADE FOR TWO', subtitle: 'Intimate & Playful' },
+  { icon: ShieldCheck, title: 'DISCREET DELIVERY', subtitle: 'Plain Outer Boxes' },
+  { icon: Gift, title: 'NIGHT BOX GIFTING', subtitle: 'Ribbon-Tied Keepsakes' },
+  { icon: Truck, title: 'FREE SHIPPING', subtitle: 'Orders Over ₹999' },
 ];
+
+const CATEGORY_META: Record<string, { subtitle: string; range: string }> = {
+  'night-bites': { subtitle: 'Intimacy Chocolates', range: '₹199–₹499' },
+  'night-care': { subtitle: 'Intimate Wellness', range: '₹149–₹599' },
+  'night-play': { subtitle: 'Couple Games', range: '₹199–₹699' },
+  'night-desire': { subtitle: 'Pleasure Products', range: '₹499–₹2,499' },
+  'night-boxes': { subtitle: 'Curated Gift Kits', range: '₹599–₹2,499' },
+};
 
 export const HomePage: React.FC = () => {
   const { navigate, showToast } = useStore();
@@ -74,16 +82,16 @@ export const HomePage: React.FC = () => {
   }, [heroSlides.length]);
 
   const activeSlide = heroSlides[heroIndex] || {
-    eyebrow: 'INDULGE IN LUXURY',
-    headline: 'Made with Passion,\nShared with Love.',
-    highlightText: 'Love.',
+    eyebrow: 'NIGHT CANDY LAUNCH COLLECTION',
+    headline: 'Made for Closer\nNights Together.',
+    highlightText: 'Nights Together.',
     description:
-      'Premium handcrafted chocolates made with the finest ingredients for unforgettable moments.',
-    ctaText: 'SHOP NOW',
+      'Intimacy chocolates, wellness essentials, couple games, and curated gift boxes — discreetly delivered with our signature Night Candy packaging.',
+    ctaText: 'SHOP LAUNCH COLLECTION',
     ctaLink: '/shop',
-    secondaryCtaText: 'EXPLORE COLLECTIONS',
-    secondaryCtaLink: '/collections',
-    imageUrl: '/src/assets/images/hero_luxury_box_1798303649379.jpg',
+    secondaryCtaText: 'EXPLORE NIGHT BOXES',
+    secondaryCtaLink: '/gift-boxes',
+    imageUrl: '/src/assets/images/nc_hero_banner_1798364787380.jpg',
   };
 
   const renderHeadline = (headline: string, highlightText: string) => {
@@ -147,7 +155,7 @@ export const HomePage: React.FC = () => {
         <div className="absolute inset-0">
           <SafeImage
             src={activeSlide.imageUrl}
-            alt="Night Candy luxury assorted chocolate gift box"
+            alt="Night Candy luxury curated launch collection gift box"
             loading="eager"
             className="w-full h-full object-cover object-right transition-opacity duration-500"
           />
@@ -235,66 +243,76 @@ export const HomePage: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 5: Shop by Category (8 circular category cards) */}
+      {/* SECTION 5: Shop by Category (5 Night Candy Pillars) */}
       <section className="max-w-[1440px] mx-auto px-5 lg:px-10 py-14 lg:py-16">
         <div className="flex flex-col items-center text-center mb-10">
           <div className="flex items-center gap-4 w-full max-w-2xl">
             <span className="h-px flex-1 bg-[#E9DFD3]" aria-hidden="true" />
             <h2 className="font-sans text-[15px] sm:text-[17px] tracking-[0.18em] font-semibold uppercase text-[#24140F] whitespace-nowrap">
-              Shop by Category
+              Five Signature Categories
             </h2>
             <span className="h-px flex-1 bg-[#E9DFD3]" aria-hidden="true" />
           </div>
           <CocoaEmblem className="w-7 h-7 mt-2.5" />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-6 lg:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-6">
           {loading
-            ? Array.from({ length: 8 }).map((_, i) => (
+            ? Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="flex flex-col items-center animate-pulse">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#F8F3EC]" />
-                  <div className="h-3 w-20 bg-[#F8F3EC] mt-3" />
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#F8F3EC]" />
+                  <div className="h-3 w-24 bg-[#F8F3EC] mt-3" />
                 </div>
               ))
-            : categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => navigate(`/shop?category=${cat.slug}`)}
-                  className="group flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C69A63] p-1"
-                >
-                  <div className="w-24 h-24 sm:w-[116px] sm:h-[116px] rounded-full bg-[#F8F3EC] border border-[#E9DFD3] overflow-hidden shadow-xs group-hover:shadow-md group-hover:border-[#C69A63] transition-all duration-300">
-                    <SafeImage
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
-                    />
-                  </div>
-                  <span className="mt-3 text-[11px] font-bold tracking-[0.06em] uppercase text-[#24140F] group-hover:text-[#9A6F40] transition-colors">
-                    {cat.name}
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-[#593522]/80 group-hover:text-[#24140F] underline decoration-transparent group-hover:decoration-[#C69A63] underline-offset-4 transition-all">
-                    Shop Now
-                  </span>
-                </button>
-              ))}
+            : categories.slice(0, 5).map((cat) => {
+                const meta = CATEGORY_META[cat.slug];
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => navigate(`/shop?category=${cat.slug}`)}
+                    className="group flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C69A63] p-1"
+                  >
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-[#F8F3EC] border border-[#E9DFD3] overflow-hidden shadow-xs group-hover:shadow-md group-hover:border-[#C69A63] transition-all duration-300">
+                      <SafeImage
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                      />
+                    </div>
+                    <span className="mt-3.5 text-[12px] font-bold tracking-[0.08em] uppercase text-[#24140F] group-hover:text-[#9A6F40] transition-colors">
+                      {cat.name}
+                    </span>
+                    {meta && (
+                      <span className="mt-0.5 text-[12px] text-[#593522]/85">
+                        {meta.subtitle}
+                      </span>
+                    )}
+                    {meta && (
+                      <span className="mt-0.5 text-[11px] font-medium text-[#9A6F40] tabular-nums">
+                        {meta.range}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
         </div>
       </section>
 
-      {/* SECTION 6: Best Sellers Horizontal Carousel */}
+      {/* SECTION 6: Launch Collection (8 Signature Branded Products) */}
       <section className="max-w-[1440px] mx-auto px-5 lg:px-10 py-6 lg:py-10">
-        <div className="flex items-end justify-between gap-4 mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="font-sans text-[18px] sm:text-[21px] tracking-[0.12em] font-bold uppercase text-[#24140F]">
-              Best Sellers
+              Night Candy Launch Collection
             </h2>
             <p className="text-[13px] text-[#593522]/85 mt-1">
-              Discover our most-loved handcrafted chocolates.
+              Eight focused essentials dressed in signature Night Candy packaging.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => navigate('/shop?bestSeller=true')}
+            onClick={() => navigate('/shop')}
             className="inline-flex items-center gap-1.5 text-[12px] tracking-[0.12em] uppercase font-semibold text-[#24140F] hover:text-[#9A6F40] transition-colors whitespace-nowrap"
           >
             View All
@@ -306,42 +324,42 @@ export const HomePage: React.FC = () => {
           <button
             type="button"
             onClick={() => scrollCarousel(-1)}
-            aria-label="Scroll best sellers left"
-            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#FFFCF8] border border-[#E9DFD3] shadow-md items-center justify-center text-[#24140F] hover:border-[#C69A63] hover:text-[#9A6F40] transition-colors"
+            aria-label="Scroll launch collection left"
+            className="hidden md:flex lg:hidden absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#FFFCF8] border border-[#E9DFD3] shadow-md items-center justify-center text-[#24140F]"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
           <div
             ref={carouselRef}
-            className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
           >
             {loading
-              ? Array.from({ length: 6 }).map((_, i) => (
+              ? Array.from({ length: 8 }).map((_, i) => (
                   <div
                     key={i}
-                    className="min-w-[230px] lg:min-w-0 h-[320px] bg-[#F8F3EC] animate-pulse"
+                    className="h-[340px] bg-[#F8F3EC] animate-pulse"
                   />
                 ))
-              : bestSellers.slice(0, 6).map((prod) => (
-                  <div
-                    key={prod.id}
-                    className="min-w-[235px] sm:min-w-[250px] lg:min-w-0 snap-start"
-                  >
-                    <ProductCard product={prod} compact />
-                  </div>
+              : bestSellers.slice(0, 8).map((prod) => (
+                  <ProductCard key={prod.id} product={prod} />
                 ))}
           </div>
 
           <button
             type="button"
             onClick={() => scrollCarousel(1)}
-            aria-label="Scroll best sellers right"
-            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#FFFCF8] border border-[#E9DFD3] shadow-md items-center justify-center text-[#24140F] hover:border-[#C69A63] hover:text-[#9A6F40] transition-colors"
+            aria-label="Scroll launch collection right"
+            className="hidden md:flex lg:hidden absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#FFFCF8] border border-[#E9DFD3] shadow-md items-center justify-center text-[#24140F]"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
+
+        <p className="mt-6 text-[12px] text-[#593522]/70 text-center">
+          Conceptual products and proposed retail prices. Product samples, specifications, costs and
+          regulatory suitability must be confirmed before launch.
+        </p>
       </section>
 
       {/* SECTION 7: Two Side-by-Side Promotional Banners */}
@@ -351,25 +369,25 @@ export const HomePage: React.FC = () => {
           <div className="relative bg-[#24140F] text-[#FFFCF8] overflow-hidden min-h-[260px] flex items-center">
             <div className="absolute inset-0">
               <SafeImage
-                src={promoLeft?.imageUrl || '/src/assets/images/crop_subscribe_dark.jpg'}
-                alt="Subscribe and save luxury chocolate box"
-                className="w-full h-full object-cover object-right opacity-90"
+                src={promoLeft?.imageUrl || '/src/assets/images/nc_care_lineup_1798364789232.jpg'}
+                alt="Night Care intimate wellness lineup"
+                className="w-full h-full object-cover object-right opacity-85"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#24140F] via-[#24140F]/88 to-transparent" />
             </div>
             <div className="relative p-8 sm:p-11 max-w-sm">
               <h3 className="font-sans text-[20px] sm:text-[23px] font-bold tracking-[0.06em] uppercase leading-tight text-[#FFFCF8]">
-                {promoLeft?.headline || 'SUBSCRIBE & SAVE'}
+                {promoLeft?.headline || 'NIGHT CARE ESSENTIALS'}
               </h3>
               <p className="mt-2.5 text-[14px] text-[#E9DFD3]/90 leading-relaxed">
-                {promoLeft?.description || 'Get 10% off your first box and exclusive perks.'}
+                {promoLeft?.description || 'Night Glide, Night Fresh & Night Touch starting at ₹299.'}
               </p>
               <button
                 type="button"
-                onClick={() => navigate(promoLeft?.ctaLink || '/collections?collection=luxury')}
+                onClick={() => navigate(promoLeft?.ctaLink || '/shop?category=night-care')}
                 className="mt-6 px-6 py-3 bg-[#C69A63] hover:bg-[#b58952] text-[#24140F] text-[11px] tracking-[0.14em] uppercase font-semibold transition-colors whitespace-nowrap"
               >
-                {promoLeft?.ctaText || 'EXPLORE SUBSCRIPTIONS'}
+                {promoLeft?.ctaText || 'SHOP NIGHT CARE'}
               </button>
             </div>
           </div>
@@ -378,25 +396,25 @@ export const HomePage: React.FC = () => {
           <div className="relative bg-[#E9DFD3] text-[#24140F] overflow-hidden min-h-[260px] flex items-center border border-[#E9DFD3]">
             <div className="absolute inset-0">
               <SafeImage
-                src={promoRight?.imageUrl || '/src/assets/images/crop_occasion_wide.jpg'}
-                alt="Perfect luxury chocolate gift box for every occasion"
-                className="w-full h-full object-cover object-right-bottom"
+                src={promoRight?.imageUrl || '/src/assets/images/nc_night_box_branded_1798364854067.jpg'}
+                alt="Night Candy curated gift box for two"
+                className="w-full h-full object-cover object-right"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#F2EAE0] via-[#F2EAE0]/92 to-[#F2EAE0]/10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#F2EAE0] via-[#F2EAE0]/92 to-[#F2EAE0]/15" />
             </div>
             <div className="relative p-8 sm:p-11 max-w-sm">
               <h3 className="font-sans text-[20px] sm:text-[23px] font-bold tracking-[0.06em] uppercase leading-tight text-[#24140F]">
-                {promoRight?.headline || 'PERFECT FOR EVERY OCCASION'}
+                {promoRight?.headline || 'CURATED FOR TWO'}
               </h3>
               <p className="mt-2.5 text-[14px] text-[#593522] leading-relaxed">
-                {promoRight?.description || 'Birthdays, Anniversaries, Holidays & More.'}
+                {promoRight?.description || 'Night Boxes for anniversaries, date nights & first nights.'}
               </p>
               <button
                 type="button"
                 onClick={() => navigate(promoRight?.ctaLink || '/gift-boxes')}
                 className="mt-6 px-6 py-3 bg-[#24140F] hover:bg-[#321B14] text-[#FFFCF8] text-[11px] tracking-[0.14em] uppercase font-semibold transition-colors whitespace-nowrap"
               >
-                {promoRight?.ctaText || 'SHOP GIFT BOXES'}
+                {promoRight?.ctaText || 'SHOP NIGHT BOXES'}
               </button>
             </div>
           </div>
@@ -439,14 +457,14 @@ export const HomePage: React.FC = () => {
             A Little Something Sweet
           </h2>
           <p className="mt-3 text-sm sm:text-[15px] text-[#593522]/85 leading-relaxed">
-            Subscribe to receive exclusive chocolate collections, special offers, and delightful
-            surprises.
+            Subscribe for early access to new Night Candy drops, discreet gifting perks, and
+            launch-day offers.
           </p>
 
           {newsletterDone ? (
             <div className="mt-7 p-4 bg-[#FFFCF8] border border-[#C69A63] text-sm text-[#24140F]">
               Thank you for subscribing! Enjoy <strong>10% off</strong> your first order with code{' '}
-              <strong className="text-[#9A6F40]">CHOCO10</strong>.
+              <strong className="text-[#9A6F40]">NIGHT10</strong>.
             </div>
           ) : (
             <form

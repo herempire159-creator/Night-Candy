@@ -55,7 +55,7 @@ export const SearchModal: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search truffles, dark chocolate, gift boxes..."
+            placeholder="Search Night Bites, Night Glide, Night Talk, Night Pulse..."
             className="flex-1 bg-transparent text-base text-[#24140F] placeholder:text-[#593522]/50 focus:outline-none"
           />
           <button
@@ -73,12 +73,13 @@ export const SearchModal: React.FC = () => {
             <p className="text-sm text-[#593522]/70 text-center py-6">Searching collection...</p>
           ) : results.length === 0 ? (
             <p className="text-sm text-[#593522]/70 text-center py-6">
-              No chocolates matched "{query}". Try searching for truffle, dark, or gift box.
+              No items matched "{query}". Try searching for Night Bites, Glide, Talk, Dice, Pulse,
+              or Night Box.
             </p>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-[#9A6F40] font-medium">
-                <span>{query.trim() ? 'Matching Products' : 'Popular Chocolates'}</span>
+                <span>{query.trim() ? 'Matching Products' : 'Launch Collection'}</span>
                 <button
                   type="button"
                   onClick={submitSearch}

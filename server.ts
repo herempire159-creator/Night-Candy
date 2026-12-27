@@ -369,7 +369,7 @@ app.post('/api/newsletter', async (req, res) => {
       .insert(newsletterSubscribers)
       .values({ email: email.data })
       .onConflictDoNothing();
-    res.status(201).json({ message: 'Welcome to Night Candy! Check your inbox for code CHOCO10.' });
+    res.status(201).json({ message: 'Welcome to Night Candy! Check your inbox for code NIGHT10.' });
   } catch (err) {
     sendDbError(res, err, 'Failed to subscribe to newsletter.');
   }
@@ -724,7 +724,7 @@ const checkoutSchema = z.object({
   shippingCity: z.string().trim().min(2).max(100),
   shippingState: z.string().trim().max(80).optional().default(''),
   shippingPostal: z.string().trim().min(2).max(25),
-  shippingCountry: z.string().trim().max(80).optional().default('United States'),
+  shippingCountry: z.string().trim().max(80).optional().default('India'),
   deliveryMethod: z.enum(['standard', 'express', 'chilled_next_day']).default('standard'),
   paymentMethod: z.enum(['stripe_pending', 'cod']).default('stripe_pending'),
   couponCode: z.string().trim().max(40).optional().nullable(),
@@ -814,15 +814,15 @@ app.post('/api/orders', optionalAuth, async (req: AuthRequest, res) => {
 
       let shippingCents = 0;
       if (input.deliveryMethod === 'standard') {
-        shippingCents = subtotalCents >= 4900 ? 0 : 699;
+        shippingCents = subtotalCents >= 99900 ? 0 : 7900;
       } else if (input.deliveryMethod === 'express') {
-        shippingCents = 1299;
+        shippingCents = 14900;
       } else {
-        shippingCents = 2499;
+        shippingCents = 24900;
       }
 
       const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
-      const orderNumber = `CL-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-3)}`;
+      const orderNumber = `NC-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-3)}`;
 
       const [order] = await tx
         .insert(orders)
@@ -1015,7 +1015,9 @@ const productUpsertSchema = z.object({
   subtitle: z.string().trim().max(80).optional().default(''),
   categorySlug: z.string().trim().min(2).max(60),
   collection: z.string().trim().max(60).optional().default('luxury'),
-  chocolateType: z.enum(['dark', 'milk', 'white', 'assorted']).default('assorted'),
+  chocolateType: z
+    .enum(['dark', 'milk', 'white', 'assorted', 'wellness', 'games', 'pleasure', 'kit'])
+    .default('assorted'),
   priceCents: z.number().int().positive(),
   compareAtPriceCents: z.number().int().positive().nullable().optional(),
   description: z.string().trim().min(5).max(2000),

@@ -4,7 +4,7 @@ import { useStore } from '../context/StoreContext.tsx';
 import { SafeImage } from './SafeImage.tsx';
 import { formatPrice } from '../shared/types.ts';
 
-const FREE_SHIPPING_THRESHOLD = 4900;
+const FREE_SHIPPING_THRESHOLD = 99900;
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -29,7 +29,7 @@ export const CartDrawer: React.FC = () => {
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotalCents);
   const progressPct = Math.min(100, (cartSubtotalCents / FREE_SHIPPING_THRESHOLD) * 100);
   const discountCents = appliedCoupon?.discountCents ?? 0;
-  const shippingCents = cartSubtotalCents >= FREE_SHIPPING_THRESHOLD || cart.length === 0 ? 0 : 699;
+  const shippingCents = cartSubtotalCents >= FREE_SHIPPING_THRESHOLD || cart.length === 0 ? 0 : 7900;
   const totalCents = Math.max(0, cartSubtotalCents - discountCents + shippingCents);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
@@ -93,7 +93,7 @@ export const CartDrawer: React.FC = () => {
               </div>
               <h3 className="font-serif text-xl text-[#24140F]">Your bag is empty</h3>
               <p className="text-sm text-[#593522]/80 mt-2 max-w-[260px]">
-                Explore our handcrafted truffles, single-origin bars, and luxury keepsake gift boxes.
+                Explore Night Bites, Night Care, Night Play, Night Desire, and curated Night Boxes.
               </p>
               <button
                 type="button"
@@ -197,7 +197,7 @@ export const CartDrawer: React.FC = () => {
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Discount code (e.g. CHOCO10)"
+                  placeholder="Discount code (e.g. NIGHT10)"
                   className="flex-1 px-3 py-2 text-xs bg-[#FFFCF8] border border-[#E9DFD3] focus:outline-none focus:border-[#C69A63] placeholder:text-[#593522]/50"
                 />
                 <button

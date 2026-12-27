@@ -36,15 +36,16 @@ import {
 type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'coupons' | 'reviews' | 'banners';
 
 const PRESET_IMAGES = [
-  '/src/assets/images/product_signature_truffles_1798303649597.jpg',
-  '/src/assets/images/product_dark_bar_70_1798303650535.jpg',
-  '/src/assets/images/product_hazelnut_crunch_1798303650568.jpg',
-  '/src/assets/images/product_luxury_gift_box_1798303651154.jpg',
-  '/src/assets/images/crop_ruby_assortment.jpg',
-  '/src/assets/images/crop_truffles_macro.jpg',
-  '/src/assets/images/crop_dark_squares.jpg',
-  '/src/assets/images/crop_praline_chamomile.jpg',
-  '/src/assets/images/crop_ribbon_bow.jpg',
+  '/src/assets/images/nc_night_bites_branded_1798364879053.jpg',
+  '/src/assets/images/nc_night_bites_bar_1798364787431.jpg',
+  '/src/assets/images/nc_prod_glide.jpg',
+  '/src/assets/images/nc_prod_fresh.jpg',
+  '/src/assets/images/nc_prod_touch.jpg',
+  '/src/assets/images/nc_night_talk_branded_1798364853939.jpg',
+  '/src/assets/images/nc_night_dice_branded_1798364831424.jpg',
+  '/src/assets/images/nc_night_pulse_1798364790810.jpg',
+  '/src/assets/images/nc_night_box_branded_1798364854067.jpg',
+  '/src/assets/images/nc_night_box_1798364790235.jpg',
 ];
 
 interface AnalyticsData {
@@ -185,10 +186,10 @@ export const AdminPage: React.FC = () => {
       const payload = {
         name: editingProduct.name || '',
         subtitle: editingProduct.subtitle || '',
-        categorySlug: editingProduct.categorySlug || 'truffles',
-        collection: editingProduct.collection || 'luxury',
-        chocolateType: editingProduct.chocolateType || 'assorted',
-        priceCents: Number(editingProduct.priceCents) || 1999,
+        categorySlug: editingProduct.categorySlug || 'night-bites',
+        collection: editingProduct.collection || 'bites',
+        chocolateType: editingProduct.chocolateType || 'dark',
+        priceCents: Number(editingProduct.priceCents) || 29900,
         compareAtPriceCents: editingProduct.compareAtPriceCents
           ? Number(editingProduct.compareAtPriceCents)
           : null,
@@ -422,15 +423,15 @@ export const AdminPage: React.FC = () => {
                   onClick={() =>
                     setEditingProduct({
                       name: '',
-                      subtitle: '16 Pieces',
-                      categorySlug: 'truffles',
-                      collection: 'luxury',
-                      chocolateType: 'assorted',
-                      priceCents: 2499,
+                      subtitle: 'Chocolate Bar',
+                      categorySlug: 'night-bites',
+                      collection: 'bites',
+                      chocolateType: 'dark',
+                      priceCents: 29900,
                       description: '',
                       ingredients: '',
-                      weight: '200g',
-                      pieceCount: '16 Pieces',
+                      weight: '100g',
+                      pieceCount: '1 Unit',
                       imageUrl: PRESET_IMAGES[0],
                       stockQuantity: 50,
                       isBestSeller: false,
@@ -617,7 +618,7 @@ export const AdminPage: React.FC = () => {
                   className="px-3 py-2 border border-[#E9DFD3] bg-[#FFFCF8] text-sm"
                 >
                   <option value="percent">Percentage (%)</option>
-                  <option value="fixed">Fixed ($)</option>
+                  <option value="fixed">Fixed (₹)</option>
                 </select>
                 <input
                   type="number"
@@ -777,24 +778,21 @@ export const AdminPage: React.FC = () => {
                 className="px-3 py-2 border border-[#E9DFD3]"
               />
               <select
-                value={editingProduct.categorySlug || 'truffles'}
+                value={editingProduct.categorySlug || 'night-bites'}
                 onChange={(e) => setEditingProduct({ ...editingProduct, categorySlug: e.target.value })}
                 className="px-3 py-2 border border-[#E9DFD3]"
               >
-                <option value="chocolate-bars">Chocolate Bars</option>
-                <option value="truffles">Truffles</option>
-                <option value="gift-boxes">Gift Boxes</option>
-                <option value="dark-chocolate">Dark Chocolate</option>
-                <option value="milk-chocolate">Milk Chocolate</option>
-                <option value="chocolate-baskets">Chocolate Baskets</option>
-                <option value="personalized">Personalized</option>
-                <option value="corporate-gifts">Corporate Gifts</option>
+                <option value="night-bites">Night Bites – Intimacy Chocolates</option>
+                <option value="night-care">Night Care – Intimate Wellness</option>
+                <option value="night-play">Night Play – Couple Games</option>
+                <option value="night-desire">Night Desire – Pleasure Products</option>
+                <option value="night-boxes">Night Boxes – Curated Gift Kits</option>
               </select>
               <input
                 type="number"
                 required
-                placeholder="Price in Cents (e.g. 2499)"
-                value={editingProduct.priceCents ?? 2499}
+                placeholder="Price in paise (e.g. 29900 = ₹299)"
+                value={editingProduct.priceCents ?? 29900}
                 onChange={(e) => setEditingProduct({ ...editingProduct, priceCents: Number(e.target.value) })}
                 className="px-3 py-2 border border-[#E9DFD3]"
               />
@@ -807,14 +805,18 @@ export const AdminPage: React.FC = () => {
                 className="px-3 py-2 border border-[#E9DFD3]"
               />
               <select
-                value={editingProduct.chocolateType || 'assorted'}
+                value={editingProduct.chocolateType || 'dark'}
                 onChange={(e) => setEditingProduct({ ...editingProduct, chocolateType: e.target.value })}
                 className="px-3 py-2 border border-[#E9DFD3]"
               >
-                <option value="dark">Dark</option>
-                <option value="milk">Milk</option>
-                <option value="white">White</option>
+                <option value="dark">Chocolate (Dark)</option>
+                <option value="milk">Chocolate (Milk)</option>
+                <option value="white">Chocolate (White)</option>
                 <option value="assorted">Assorted</option>
+                <option value="wellness">Intimate Wellness</option>
+                <option value="games">Couple Games</option>
+                <option value="pleasure">Pleasure Products</option>
+                <option value="kit">Curated Gift Kit</option>
               </select>
             </div>
             <input

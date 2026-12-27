@@ -6,9 +6,9 @@ import { authFetch } from '../lib/firebase.ts';
 import { formatPrice, type OrderDTO } from '../shared/types.ts';
 
 const DELIVERY_OPTIONS = [
-  { id: 'standard', label: 'Standard Shipping (3–5 days)', priceFreeOver49: 699 },
-  { id: 'express', label: 'Express Chilled (2 days)', price: 1299 },
-  { id: 'chilled_next_day', label: 'Overnight Thermal Delivery', price: 2499 },
+  { id: 'standard', label: 'Standard Discreet Shipping (3–5 days)', priceFreeOver999: 7900 },
+  { id: 'express', label: 'Express Discreet Delivery (1–2 days)', price: 14900 },
+  { id: 'chilled_next_day', label: 'Priority Insulated Express', price: 24900 },
 ] as const;
 
 export const CheckoutPage: React.FC = () => {
@@ -31,7 +31,7 @@ export const CheckoutPage: React.FC = () => {
   const [shippingCity, setShippingCity] = useState('');
   const [shippingState, setShippingState] = useState('');
   const [shippingPostal, setShippingPostal] = useState('');
-  const [shippingCountry, setShippingCountry] = useState('United States');
+  const [shippingCountry, setShippingCountry] = useState('India');
   const [deliveryMethod, setDeliveryMethod] = useState<'standard' | 'express' | 'chilled_next_day'>('standard');
   const [paymentMethod, setPaymentMethod] = useState<'stripe_pending' | 'cod'>('stripe_pending');
   const [giftNote, setGiftNote] = useState('');
@@ -42,12 +42,12 @@ export const CheckoutPage: React.FC = () => {
 
   const shippingCents =
     deliveryMethod === 'standard'
-      ? cartSubtotalCents >= 4900
+      ? cartSubtotalCents >= 99900
         ? 0
-        : 699
+        : 7900
       : deliveryMethod === 'express'
-        ? 1299
-        : 2499;
+        ? 14900
+        : 24900;
   const discountCents = appliedCoupon?.discountCents ?? 0;
   const totalCents = Math.max(0, cartSubtotalCents - discountCents + shippingCents);
 
@@ -195,14 +195,15 @@ export const CheckoutPage: React.FC = () => {
       <div className="bg-[#FFFCF8] min-h-[70vh] flex flex-col items-center justify-center px-5 py-20 text-center">
         <h1 className="font-serif text-3xl text-[#24140F]">Your Shopping Bag is Empty</h1>
         <p className="text-sm text-[#593522] mt-2 max-w-sm">
-          Add handcrafted truffles, bars, or gift boxes before proceeding to checkout.
+          Add Night Bites, wellness essentials, couple games, or Night Boxes before proceeding to
+          checkout.
         </p>
         <button
           type="button"
           onClick={() => navigate('/shop')}
           className="mt-6 px-8 py-3.5 bg-[#24140F] text-[#FFFCF8] text-xs tracking-[0.14em] uppercase font-medium"
         >
-          Browse Chocolates
+          Browse Collection
         </button>
       </div>
     );
@@ -258,7 +259,7 @@ export const CheckoutPage: React.FC = () => {
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+91 98000 00000"
                     className="w-full px-3.5 py-2.5 border border-[#E9DFD3] text-sm focus:outline-none focus:border-[#C69A63]"
                   />
                 </div>
@@ -342,10 +343,10 @@ export const CheckoutPage: React.FC = () => {
               <h2 className="font-serif text-xl text-[#24140F]">3. Delivery Method</h2>
               {DELIVERY_OPTIONS.map((opt) => {
                 const cost =
-                  'priceFreeOver49' in opt
-                    ? cartSubtotalCents >= 4900
+                  'priceFreeOver999' in opt
+                    ? cartSubtotalCents >= 99900
                       ? 0
-                      : opt.priceFreeOver49
+                      : opt.priceFreeOver999
                     : opt.price;
                 return (
                   <label
@@ -479,7 +480,7 @@ export const CheckoutPage: React.FC = () => {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="Promo code (e.g. CHOCO10)"
+                      placeholder="Promo code (e.g. NIGHT10)"
                       className="flex-1 px-3 py-2 bg-[#FFFCF8] border border-[#E9DFD3] text-xs focus:outline-none focus:border-[#C69A63]"
                     />
                     <button

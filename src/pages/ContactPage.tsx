@@ -4,24 +4,24 @@ import { useStore } from '../context/StoreContext.tsx';
 
 const FAQS = [
   {
-    q: 'How do you prevent chocolates from melting during shipping?',
-    a: 'Every order ships in insulated thermal liners with chilled gel packs during warm weather. Express and overnight options are available at checkout.',
+    q: 'Is my order delivered in discreet packaging?',
+    a: 'Yes. Every Night Candy order ships inside a plain, unmarked outer box with no product names or explicit descriptions on the shipping label.',
   },
   {
     q: 'Do you offer complimentary gift wrapping and personalized notes?',
-    a: 'Yes. Every gift box arrives tied with our signature bronze satin ribbon. Add your complimentary handwritten-style card message during checkout.',
+    a: 'Yes. Night Boxes and launch kits arrive in signature espresso keepsake packaging with ribbon ties and an optional message card during checkout.',
   },
   {
-    q: 'How long do Night Candy truffles stay fresh?',
-    a: 'Our handcrafted ganache truffles are made without artificial preservatives and are best enjoyed within 21 days stored in a cool, dry place (60–68°F).',
+    q: 'When is shipping free?',
+    a: 'Standard discreet shipping is complimentary on all orders over ₹999. Express delivery options are available at checkout.',
   },
   {
-    q: 'Can I place a bulk corporate gifting order?',
-    a: 'Absolutely. Reach out via the form below with your estimated quantity, preferred ribbon color, and delivery dates for tailored executive pricing.',
+    q: 'Are all launch prices and specifications final?',
+    a: 'The 8-product launch collection displayed reflects conceptual products and proposed retail prices. Final samples, ingredients, specifications, costs, and regulatory compliance will be confirmed before dispatch.',
   },
   {
-    q: 'What is your return and satisfaction policy?',
-    a: 'If your order arrives damaged or below our standards, contact us within 30 days and we will arrange a prompt replacement or refund.',
+    q: 'What is your return and support policy?',
+    a: 'For transit-damaged or incorrect items, contact our concierge within 30 days with your order number for prompt support. Unsealed intimate wellness items are excluded for hygiene safety.',
   },
 ];
 
@@ -72,8 +72,8 @@ export const ContactPage: React.FC = () => {
             Contact Us
           </h1>
           <p className="text-sm text-[#593522] mt-2 max-w-xl">
-            Questions about an order, custom gifting, or ingredients? Our chocolate concierge team
-            responds within one business day.
+            Questions about Night Boxes, discreet delivery, or wholesale inquiries? Our team responds
+            within one business day.
           </p>
         </div>
       </section>
@@ -181,24 +181,23 @@ export const ContactPage: React.FC = () => {
               <Phone className="w-4 h-4 text-[#C69A63] mt-1 shrink-0" />
               <div>
                 <div className="font-semibold text-[#FFFCF8]">Phone</div>
-                <div>+1 (800) 555-0194 (Mon–Fri, 9am–6pm)</div>
+                <div>+91 98000 55501 (Mon–Fri, 10am–6pm IST)</div>
               </div>
             </div>
             <div className="flex items-start gap-3 text-sm text-[#E9DFD3]">
               <MapPin className="w-4 h-4 text-[#C69A63] mt-1 shrink-0" />
               <div>
-                <div className="font-semibold text-[#FFFCF8]">Flagship Atelier</div>
-                <div>428 Maison Boulevard, Suite 200, New York, NY 10012</div>
+                <div className="font-semibold text-[#FFFCF8]">Night Candy Studio</div>
+                <div>Mumbai, Maharashtra · Shipping Discreetly Across India</div>
               </div>
             </div>
           </div>
 
           <div id="shipping" className="p-6 bg-[#F8F3EC] border border-[#E9DFD3] space-y-2 text-sm text-[#593522]">
-            <h3 className="font-serif text-xl text-[#24140F]">Shipping &amp; Returns</h3>
+            <h3 className="font-serif text-xl text-[#24140F]">Shipping &amp; Discreet Delivery</h3>
             <p id="returns">
-              Complimentary standard shipping on orders over $49. Chilled overnight shipping is
-              available for warm destinations. Unopened or transit-damaged orders are eligible for
-              our 30-day hassle-free return guarantee.
+              Complimentary standard discreet shipping on orders over ₹999. Express delivery is
+              available across major cities in unmarked outer packaging.
             </p>
           </div>
         </div>

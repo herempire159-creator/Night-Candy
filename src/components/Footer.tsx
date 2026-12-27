@@ -30,8 +30,8 @@ export const Footer: React.FC = () => {
               <BrandLogo variant="light" />
             </button>
             <p className="text-[13px] leading-relaxed text-[#E9DFD3]/75 max-w-[260px]">
-              Luxury chocolates handcrafted with passion using the finest single-origin cocoa
-              ingredients from around the world.
+              Intimacy chocolates, wellness essentials, couple games, and curated romantic gift kits
+              — crafted for closer nights and delivered discreetly.
             </p>
             <div className="flex items-center gap-4 pt-1">
               {[
@@ -60,13 +60,12 @@ export const Footer: React.FC = () => {
             </h3>
             <ul className="space-y-2.5 text-[13px] text-[#E9DFD3]/80">
               {[
-                ['All Chocolates', '/shop'],
-                ['Best Sellers', '/shop?bestSeller=true'],
-                ['New Arrivals', '/shop?newArrival=true'],
-                ['Chocolate Bars', '/shop?category=chocolate-bars'],
-                ['Truffles', '/shop?category=truffles'],
-                ['Gift Boxes', '/gift-boxes'],
-                ['Corporate Gifts', '/shop?category=corporate-gifts'],
+                ['All Launch Products', '/shop'],
+                ['Night Bites (Chocolates)', '/shop?category=night-bites'],
+                ['Night Care (Wellness)', '/shop?category=night-care'],
+                ['Night Play (Couple Games)', '/shop?category=night-play'],
+                ['Night Desire (Pleasure)', '/shop?category=night-desire'],
+                ['Night Boxes (Gift Kits)', '/gift-boxes'],
                 ['Sale', '/shop?sale=true'],
               ].map(([label, href]) => (
                 <li key={label}>
@@ -139,9 +138,9 @@ export const Footer: React.FC = () => {
           {/* Column 5: Promises (Matches screenshot right column) */}
           <div className="lg:col-span-3 space-y-5 lg:pl-4 lg:border-l lg:border-[#E9DFD3]/10">
             {[
-              { icon: Truck, title: 'FREE SHIPPING', sub: 'On orders over $49' },
-              { icon: RefreshCw, title: '30-DAY RETURNS', sub: 'Hassle free returns' },
-              { icon: ShieldCheck, title: 'SECURE PAYMENT', sub: '100% Safe & Secure' },
+              { icon: Truck, title: 'FREE SHIPPING', sub: 'On orders over ₹999' },
+              { icon: RefreshCw, title: 'DISCREET DELIVERY', sub: 'Plain outer packaging' },
+              { icon: ShieldCheck, title: 'SAFE & PRIVATE', sub: 'No card data stored' },
             ].map(({ icon: Icon, title, sub }) => (
               <div key={title} className="flex items-start gap-3.5">
                 <Icon className="w-5 h-5 text-[#C69A63] shrink-0 mt-0.5" strokeWidth={1.5} />
@@ -179,7 +178,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {['VISA', 'Mastercard', 'AMEX', 'PayPal', 'Apple Pay'].map((method) => (
+            {['UPI', 'VISA', 'Mastercard', 'RuPay', 'COD'].map((method) => (
               <span
                 key={method}
                 className="px-2.5 py-1 text-[10px] font-semibold tracking-wider border border-[#E9DFD3]/20 text-[#E9DFD3]/85 bg-[#321B14]"
@@ -225,12 +224,13 @@ export const Footer: React.FC = () => {
               ) : (
                 <>
                   <p>
-                    All Night Candy confections are crafted fresh in small batches. Orders over $49
-                    qualify for complimentary standard temperature-controlled shipping.
+                    All Night Candy launch products and retail prices shown here are conceptual.
+                    Product samples, specifications, costs, and regulatory suitability must be
+                    confirmed prior to commercial release.
                   </p>
                   <p>
-                    If your shipment arrives damaged or melted, contact our concierge within 30 days
-                    for a complimentary replacement or refund.
+                    Orders over ₹999 qualify for complimentary discreet standard shipping in plain
+                    unmarked outer packaging.
                   </p>
                 </>
               )}

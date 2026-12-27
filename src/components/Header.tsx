@@ -14,40 +14,41 @@ import { BrandLogo } from './BrandLogo.tsx';
 import { useStore } from '../context/StoreContext.tsx';
 
 const ANNOUNCEMENTS = [
-  { icon: Truck, text: 'FREE SHIPPING ON ORDERS OVER $49', highlight: '' },
-  { icon: Tag, text: '10% OFF YOUR FIRST ORDER | USE CODE: ', highlight: 'CHOCO10' },
-  { icon: RefreshCw, text: '30-DAY HASSLE FREE RETURNS', highlight: '' },
+  { icon: Truck, text: 'FREE DISCREET SHIPPING OVER ₹999', highlight: '' },
+  { icon: Tag, text: '10% OFF FIRST ORDER | CODE: ', highlight: 'NIGHT10' },
+  { icon: RefreshCw, text: 'DISCREET & SECURE PACKAGING', highlight: '' },
 ];
 
 const DROPDOWN_MENUS = {
   shop: [
-    { label: 'All Chocolates', href: '/shop' },
-    { label: 'Best Sellers', href: '/shop?bestSeller=true' },
-    { label: 'New Arrivals', href: '/shop?newArrival=true' },
-    { label: 'Chocolate Bars', href: '/shop?category=chocolate-bars' },
-    { label: 'Truffles', href: '/shop?category=truffles' },
-    { label: 'Dark Chocolate', href: '/shop?category=dark-chocolate' },
-    { label: 'Milk Chocolate', href: '/shop?category=milk-chocolate' },
+    { label: 'All 8 Launch Products', href: '/shop' },
+    { label: 'Night Bites – Chocolates (₹199–₹499)', href: '/shop?category=night-bites' },
+    { label: 'Night Care – Wellness (₹149–₹599)', href: '/shop?category=night-care' },
+    { label: 'Night Play – Couple Games (₹199–₹699)', href: '/shop?category=night-play' },
+    { label: 'Night Desire – Pleasure (₹499–₹2,499)', href: '/shop?category=night-desire' },
+    { label: 'Night Boxes – Gift Kits (₹599–₹2,499)', href: '/shop?category=night-boxes' },
   ],
   collections: [
-    { label: 'Luxury Collection', href: '/collections?collection=luxury' },
-    { label: "Valentine's Collection", href: '/collections?collection=valentines' },
-    { label: 'Birthday Collection', href: '/collections?collection=birthday' },
-    { label: 'Corporate Gifting', href: '/collections?collection=corporate' },
-    { label: 'Festive Collection', href: '/collections?collection=festive' },
-    { label: 'Premium Dark Chocolates', href: '/collections?collection=dark' },
+    { label: 'Night Bites – Intimacy Chocolates', href: '/collections?collection=bites' },
+    { label: 'Night Care – Intimate Wellness', href: '/collections?collection=care' },
+    { label: 'Night Play – Couple Games', href: '/collections?collection=play' },
+    { label: 'Night Desire – Pleasure Products', href: '/collections?collection=desire' },
+    { label: 'Night Boxes – Curated Gift Kits', href: '/collections?collection=boxes' },
   ],
   gifts: [
-    { label: 'All Gift Boxes', href: '/gift-boxes' },
-    { label: 'Chocolate Baskets', href: '/shop?category=chocolate-baskets' },
-    { label: 'Personalized Gifts', href: '/shop?category=personalized' },
-    { label: 'Corporate Gifts', href: '/shop?category=corporate-gifts' },
+    { label: 'All Night Boxes', href: '/gift-boxes' },
+    { label: 'First Night Box', href: '/gift-boxes?theme=first-night' },
+    { label: 'Couple Connection Box', href: '/gift-boxes?theme=couple-connection' },
+    { label: 'Romantic Date Night Box', href: '/gift-boxes?theme=date-night' },
+    { label: 'Anniversary Box', href: '/gift-boxes?theme=anniversary' },
+    { label: 'Self-Love Box', href: '/gift-boxes?theme=self-love' },
+    { label: 'Premium Fantasy Box', href: '/gift-boxes?theme=fantasy' },
   ],
   occasions: [
-    { label: 'Birthdays', href: '/collections?collection=birthday' },
-    { label: 'Anniversaries & Romance', href: '/collections?collection=valentines' },
-    { label: 'Holidays & Festive', href: '/collections?collection=festive' },
-    { label: 'Corporate Appreciation', href: '/collections?collection=corporate' },
+    { label: 'First Night & Honeymoon', href: '/gift-boxes?theme=first-night' },
+    { label: 'Romantic Date Night', href: '/gift-boxes?theme=date-night' },
+    { label: 'Anniversaries', href: '/gift-boxes?theme=anniversary' },
+    { label: 'Self-Love Nights', href: '/gift-boxes?theme=self-love' },
   ],
 };
 
@@ -181,7 +182,7 @@ export const Header: React.FC = () => {
                 <ChevronDown className="w-3.5 h-3.5 opacity-70" />
               </button>
               {activeDropdown === 'shop' && (
-                <div className="absolute left-0 top-full w-56 bg-[#FFFCF8] border border-[#E9DFD3] shadow-lg py-2 z-50 animate-fade-in">
+                <div className="absolute left-0 top-full w-72 bg-[#FFFCF8] border border-[#E9DFD3] shadow-lg py-2 z-50 animate-fade-in">
                   {DROPDOWN_MENUS.shop.map((link) => (
                     <button
                       key={link.label}
@@ -312,7 +313,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => setSearchModalOpen(true)}
               className="p-2 text-[#24140F] hover:text-[#9A6F40] transition-colors"
-              aria-label="Search chocolates"
+              aria-label="Search Night Candy products"
             >
               <Search className="w-5 h-5" strokeWidth={1.6} />
             </button>
@@ -369,11 +370,13 @@ export const Header: React.FC = () => {
             <nav className="flex flex-col p-5 gap-1 text-sm text-[#24140F]">
               {[
                 { label: 'Home', href: '/' },
-                { label: 'Shop All Chocolates', href: '/shop' },
-                { label: 'Best Sellers', href: '/shop?bestSeller=true' },
+                { label: 'Launch Collection (8 Items)', href: '/shop' },
+                { label: 'Night Bites – Chocolates', href: '/shop?category=night-bites' },
+                { label: 'Night Care – Wellness', href: '/shop?category=night-care' },
+                { label: 'Night Play – Couple Games', href: '/shop?category=night-play' },
+                { label: 'Night Desire – Pleasure', href: '/shop?category=night-desire' },
+                { label: 'Night Boxes – Gift Kits', href: '/gift-boxes' },
                 { label: 'Collections', href: '/collections' },
-                { label: 'Gift Boxes', href: '/gift-boxes' },
-                { label: 'Corporate Gifts', href: '/shop?category=corporate-gifts' },
                 { label: 'About Us', href: '/about' },
                 { label: 'Contact Us', href: '/contact' },
                 { label: 'Sale', href: '/shop?sale=true', isSale: true },

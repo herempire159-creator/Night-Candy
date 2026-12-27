@@ -16,7 +16,7 @@ export const ShopPage: React.FC = () => {
 
   const [category, setCategory] = useState(initialParams.get('category') || 'all');
   const [chocolateType, setChocolateType] = useState(initialParams.get('chocolateType') || 'all');
-  const [maxPrice, setMaxPrice] = useState(Number(initialParams.get('maxPrice')) || 100);
+  const [maxPrice, setMaxPrice] = useState(Number(initialParams.get('maxPrice')) || 2500);
   const [minRating, setMinRating] = useState(Number(initialParams.get('minRating')) || 0);
   const [bestSellerOnly, setBestSellerOnly] = useState(initialParams.get('bestSeller') === 'true');
   const [saleOnly, setSaleOnly] = useState(initialParams.get('sale') === 'true');
@@ -49,7 +49,7 @@ export const ShopPage: React.FC = () => {
     const params = new URLSearchParams();
     if (category !== 'all') params.set('category', category);
     if (chocolateType !== 'all') params.set('chocolateType', chocolateType);
-    if (maxPrice < 100) params.set('maxPrice', String(maxPrice));
+    if (maxPrice < 2500) params.set('maxPrice', String(maxPrice));
     if (minRating > 0) params.set('minRating', String(minRating));
     if (bestSellerOnly) params.set('bestSeller', 'true');
     if (saleOnly) params.set('sale', 'true');
@@ -76,7 +76,7 @@ export const ShopPage: React.FC = () => {
   const resetFilters = () => {
     setCategory('all');
     setChocolateType('all');
-    setMaxPrice(100);
+    setMaxPrice(2500);
     setMinRating(0);
     setBestSellerOnly(false);
     setSaleOnly(false);
@@ -89,12 +89,12 @@ export const ShopPage: React.FC = () => {
   const activeCategoryName =
     category === 'all'
       ? saleOnly
-        ? 'Seasonal Sale'
+        ? 'Seasonal Offers'
         : bestSellerOnly
-          ? 'Best Sellers'
+          ? 'Launch Collection'
           : newOnly
             ? 'New Arrivals'
-            : 'All Chocolates'
+            : 'All Night Candy Products'
       : categories.find((c) => c.slug === category)?.name || category.replace(/-/g, ' ');
 
   const FilterPanel = () => (
@@ -147,24 +147,31 @@ export const ShopPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Chocolate Type */}
+      {/* Product Line */}
       <div>
         <h3 className="text-xs tracking-[0.12em] uppercase font-semibold text-[#24140F] mb-3">
-          Chocolate Type
+          Product Line
         </h3>
         <div className="flex flex-wrap gap-2">
-          {['all', 'dark', 'milk', 'assorted'].map((type) => (
+          {[
+            { key: 'all', label: 'All' },
+            { key: 'dark', label: 'Chocolates' },
+            { key: 'wellness', label: 'Wellness' },
+            { key: 'games', label: 'Games' },
+            { key: 'pleasure', label: 'Pleasure' },
+            { key: 'kit', label: 'Gift Kits' },
+          ].map((type) => (
             <button
-              key={type}
+              key={type.key}
               type="button"
-              onClick={() => setChocolateType(type)}
-              className={`px-3 py-1.5 text-xs capitalize border transition-colors ${
-                chocolateType === type
+              onClick={() => setChocolateType(type.key)}
+              className={`px-3 py-1.5 text-xs border transition-colors ${
+                chocolateType === type.key
                   ? 'bg-[#24140F] text-[#FFFCF8] border-[#24140F]'
                   : 'border-[#E9DFD3] text-[#593522] hover:border-[#C69A63]'
               }`}
             >
-              {type}
+              {type.label}
             </button>
           ))}
         </div>
@@ -174,20 +181,20 @@ export const ShopPage: React.FC = () => {
       <div>
         <div className="flex justify-between text-xs font-semibold text-[#24140F] mb-2">
           <span className="tracking-[0.12em] uppercase">Max Price</span>
-          <span className="tabular-nums text-[#9A6F40]">${maxPrice}</span>
+          <span className="tabular-nums text-[#9A6F40]">₹{maxPrice.toLocaleString('en-IN')}</span>
         </div>
         <input
           type="range"
-          min={10}
-          max={100}
-          step={5}
+          min={200}
+          max={2500}
+          step={100}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
           className="w-full accent-[#C69A63]"
         />
         <div className="flex justify-between text-[11px] text-[#593522]/70 tabular-nums mt-1">
-          <span>$10</span>
-          <span>$100+</span>
+          <span>₹200</span>
+          <span>₹2,500+</span>
         </div>
       </div>
 
@@ -321,7 +328,7 @@ export const ShopPage: React.FC = () => {
             </div>
           ) : products.length === 0 ? (
             <div className="py-20 text-center bg-[#F8F3EC]/50 border border-[#E9DFD3]">
-              <h2 className="font-serif text-2xl text-[#24140F]">No matching chocolates found</h2>
+              <h2 className="font-serif text-2xl text-[#24140F]">No matching items found</h2>
               <p className="text-sm text-[#593522]/80 mt-2">
                 Try broadening your price range or clearing a category filter.
               </p>
@@ -330,7 +337,7 @@ export const ShopPage: React.FC = () => {
                 onClick={resetFilters}
                 className="mt-6 px-7 py-3 bg-[#24140F] text-[#FFFCF8] text-xs tracking-[0.14em] uppercase font-medium"
               >
-                View All Chocolates
+                View All Products
               </button>
             </div>
           ) : (
@@ -347,10 +354,14 @@ export const ShopPage: React.FC = () => {
                     onClick={() => setVisibleCount((v) => v + 6)}
                     className="px-8 py-3.5 border border-[#24140F] text-[#24140F] hover:bg-[#24140F] hover:text-[#FFFCF8] text-xs tracking-[0.14em] uppercase font-medium transition-colors"
                   >
-                    Load More Chocolates
+                    Load More Products
                   </button>
                 </div>
               )}
+              <p className="mt-10 text-[12px] text-[#593522]/70">
+                Conceptual products and proposed retail prices. Product samples, specifications,
+                costs and regulatory suitability must be confirmed before launch.
+              </p>
             </>
           )}
         </div>

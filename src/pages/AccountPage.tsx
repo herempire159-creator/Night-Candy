@@ -234,14 +234,14 @@ export const AccountPage: React.FC = () => {
                 <div className="py-16 text-center bg-[#F8F3EC]/60 border border-[#E9DFD3]">
                   <h2 className="font-serif text-2xl text-[#24140F]">Your Wishlist is Empty</h2>
                   <p className="text-sm text-[#593522] mt-2">
-                    Tap the heart icon on any chocolate to save it for later.
+                    Tap the heart icon on any Night Candy item to save it for later.
                   </p>
                   <button
                     type="button"
                     onClick={() => navigate('/shop')}
                     className="mt-5 px-7 py-3 bg-[#24140F] text-[#FFFCF8] text-xs tracking-[0.14em] uppercase"
                   >
-                    Explore Chocolates
+                    Explore Collection
                   </button>
                 </div>
               ) : (
@@ -261,7 +261,7 @@ export const AccountPage: React.FC = () => {
                   type="text"
                   value={trackCode}
                   onChange={(e) => setTrackCode(e.target.value)}
-                  placeholder="Enter order number (e.g. CL-1001)"
+                  placeholder="Enter order number (e.g. NC-1001)"
                   className="flex-1 px-4 py-3 border border-[#E9DFD3] text-sm focus:outline-none focus:border-[#C69A63]"
                 />
                 <button
