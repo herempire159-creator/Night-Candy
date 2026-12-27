@@ -133,7 +133,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => [...prev, { id, text, type }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
+    }, type === 'error' ? 7000 : 3600);
   }, []);
 
   const navigate = useCallback((path: string) => {
@@ -291,9 +291,36 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // Modal stays open automatically if onAuthStateChanged detects MFA is required
       showToast('Signed in with Google.');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Sign-in was cancelled.';
-      if (!msg.includes('popup-closed-by-user')) {
-        showToast('Could not complete Google sign-in. Please try again.', 'error');
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
+      if (code === 'auth/unauthorized-domain') {
+        showToast(
+          `This domain (${window.location.hostname}) is not authorized in Firebase. Add it under Authentication → Settings → Authorized domains.`,
+          'error',
+        );
+      } else if (code === 'auth/popup-blocked') {
+        showToast(
+          'Sign-in popup was blocked by your browser. Allow popups for this site and try again.',
+          'error',
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        showToast(
+          'Google sign-in is disabled in Firebase Console under Authentication → Sign-in method.',
+          'error',
+        );
+      } else if (code === 'auth/network-request-failed') {
+        showToast(
+          'Network error while contacting Google. Check your connection or temporarily disable Brave Shields / ad blockers.',
+          'error',
+        );
+      } else {
+        const suffix = code ? ` (${code})` : '';
+        showToast(`Could not complete Google sign-in${suffix}. Please try again.`, 'error');
       }
     }
   }, [showToast]);
